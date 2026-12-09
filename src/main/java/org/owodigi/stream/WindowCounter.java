@@ -35,11 +35,12 @@ public class WindowCounter {
         final Map<Integer, Integer> counts;
         if (timestampToCount.containsKey(timestampSeconds)) {
             counts = timestampToCount.get(timestampSeconds);
-            final int count = counts.get(number);
+            final Integer count = counts.getOrDefault(number, 0);
             counts.put(number, count + 1);
         } else {
             counts = new HashMap<>();
             counts.put(number, 1);
+            timestampToCount.put(timestampSeconds, counts);
         }
         if (!timestampToCount.isEmpty()) {
             final long start = timestampToCount.firstEntry().getKey();
@@ -53,7 +54,7 @@ public class WindowCounter {
     private void deleteBeforeInclusive(
             final long timestampSeconds,
             final LinkedHashMap<Long, Map<Integer, Integer>> timestampToCount) {
-        timestampToCount.entrySet().removeIf(entry -> entry.getKey() <= timestampSeconds);
+        timestampToCount.entrySet().removeIf(entry -> entry.getKey() <= timestampToCount.lastEntry().getKey() - 300);
     }
 
     /**
@@ -106,7 +107,7 @@ public class WindowCounter {
         counter.put(7, 1020);
         testCount(2, 7, 1030, counter, "test count 1");
         testCountAll(3, 1030, counter, "test count All 1");
-        testCountAll(1, 1030, counter, "test count All 2");
+        testCountAll(1, 1319, counter, "test count All 2");
         testCount(0, 7, 1320, counter, "test count 2");
         System.out.println("All tests passed.");
     }
