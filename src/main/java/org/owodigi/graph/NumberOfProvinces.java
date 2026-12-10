@@ -1,6 +1,8 @@
 package org.owodigi.graph;
 
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * LeetCode 547 - Number of Provinces
@@ -19,9 +21,25 @@ import java.util.Objects;
  */
 public class NumberOfProvinces {
 
+    public static void findCircleNumHelper(final int city, final Set<Integer> visited, final int[][] isConnected) {
+        visited.add(city);
+        for (int neighbor = 0; neighbor < isConnected.length;  ++neighbor) {
+            if (isConnected[city][neighbor] == 1 && !visited.contains(neighbor)) {
+                findCircleNumHelper(neighbor, visited, isConnected);
+            }
+        }
+    }
+
     public static int findCircleNum(final int[][] isConnected) {
-        // TODO: implement
-        return -1;
+        final Set<Integer> visited = new HashSet<>();
+        int provinceCount = 0;
+        for (int city = 0; city < isConnected.length; ++city) {
+            if(!visited.contains(city)) {
+                ++provinceCount;
+                findCircleNumHelper(city, visited, isConnected);
+            }
+        }
+        return provinceCount;
     }
 
     public static void main(final String[] args) {
