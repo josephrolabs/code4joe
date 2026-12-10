@@ -23,12 +23,26 @@ package org.owodigi.array;
  * keep a local min and max of elements seen,
  * calculate the difference of the new element to the min and max and expand until the limit is exceeded
  * when exceeded, store the max value if it is the max and start a new start and end at the current element
- *
  */
 public class LongestContinuousSubarray {
 
     public static int length(final int[] nums, final int limit) {
-        return - 1;
+        int start = 0, end = 0, maxLength = 0, minValue = Integer.MAX_VALUE, maxValue = Integer.MIN_VALUE;
+        while (end < nums.length) {
+            final int value = nums[end];
+            minValue = Math.min(minValue, value);
+            maxValue = Math.max(maxValue, value);
+            if (Math.abs(value - minValue) <= limit && Math.abs(value - maxValue) <= limit) {
+                final int length = end - start + 1;
+                maxLength = Math.max(maxLength, length);
+            } else {
+                ++start;
+                minValue = Integer.MAX_VALUE;
+                maxValue = Integer.MIN_VALUE;
+            }
+            ++end;
+        }
+        return maxLength;
     }
 
     public static void main(String[] args) {
