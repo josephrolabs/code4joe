@@ -32,11 +32,11 @@ public class LongestContinuousSubarray {
             final int value = nums[end];
             minValue = Math.min(minValue, value);
             maxValue = Math.max(maxValue, value);
-            if (Math.abs(value - minValue) <= limit && Math.abs(value - maxValue) <= limit) {
+            if (maxValue - minValue <= limit) {
                 final int length = end - start + 1;
                 maxLength = Math.max(maxLength, length);
             } else {
-                ++start;
+                start = end;
                 minValue = Integer.MAX_VALUE;
                 maxValue = Integer.MIN_VALUE;
             }
