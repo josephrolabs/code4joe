@@ -38,13 +38,17 @@ public class NumberOfEnclaves {
 
     private static int visitConnectedLandCells(final Cell cell, final Set<Cell> visited, final int[][] grid) {
         visited.add(cell);
-        final Cell above = Cell.of(cell.row, cell.column + 1);
-        final Cell below = Cell.of(cell.row, cell.column + 1);
-        final Cell left = Cell.of(cell.row, cell.column + 1);
+        int landCount = 1;
+        final Cell above = Cell.of(cell.row - 1, cell.column);
+        final Cell below = Cell.of(cell.row + 1, cell.column);
+        final Cell left = Cell.of(cell.row, cell.column - 1);
         final Cell right = Cell.of(cell.row, cell.column + 1);
+        if (isVisitableLand(above, visited, grid)) {
+            landCount += visitConnectedLandCells(above,visited, grid);
+        }
 
 
-        return -1;
+        return landCount;
     }
 
     private static int visitBlock(final int startRow, final int endRow, final int startColumn, final int endColumn, final Set<Cell> visited, final int[][] grid) {
@@ -56,6 +60,10 @@ public class NumberOfEnclaves {
                 }
             }
         }
+    }
+
+    private static boolean isVisitableLand(final Cell cell, final Set<Cell> visited, final int[][] grid) {
+        return inBounds(cell, grid) && !visited.contains(cell) && isLand(cell, grid);
     }
 
     private static boolean inBounds(final Cell cell, final int[][] grid) {
