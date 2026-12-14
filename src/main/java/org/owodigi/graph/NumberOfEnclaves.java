@@ -36,33 +36,36 @@ public class NumberOfEnclaves {
         }
     }
 
-    private static int visitConnectedLandCells(final Cell cell, final Set<Cell> visited, final int[][] grid) {
+    private static int walkLand(final Cell cell, final Set<Cell> visited, final int[][] grid) {
         visited.add(cell);
         int landCount = 1;
         final Cell above = Cell.of(cell.row - 1, cell.column);
         final Cell below = Cell.of(cell.row + 1, cell.column);
         final Cell left = Cell.of(cell.row, cell.column - 1);
         final Cell right = Cell.of(cell.row, cell.column + 1);
-        if (isVisitableLand(above, visited, grid)) {
-            landCount += visitConnectedLandCells(above,visited, grid);
+        if (canWalk(above, visited, grid)) {
+            landCount += walkLand(above,visited, grid);
+            landCount += walkLand(below,visited, grid);
+            landCount += walkLand(left,visited, grid);
+            landCount += walkLand(right,visited, grid);
         }
-
-
         return landCount;
     }
 
     private static int visitBlock(final int startRow, final int endRow, final int startColumn, final int endColumn, final Set<Cell> visited, final int[][] grid) {
+        int landCount = 0;
         for (int row = startRow; row <= endRow; ++row) {
             for (int column = startColumn; column <= endColumn; ++column) {
                 final Cell cell = Cell.of(row, column);
-                if (!visited.contains(cell) && isLand(cell, grid)) {
-                    visitConnectedLandCells(cell, visited, grid);
+                if (canWalk(cell, visited, grid)) {
+                    landCount += walkLand(cell, visited, grid);
                 }
             }
         }
+        return landCount;
     }
 
-    private static boolean isVisitableLand(final Cell cell, final Set<Cell> visited, final int[][] grid) {
+    private static boolean canWalk(final Cell cell, final Set<Cell> visited, final int[][] grid) {
         return inBounds(cell, grid) && !visited.contains(cell) && isLand(cell, grid);
     }
 
@@ -76,16 +79,11 @@ public class NumberOfEnclaves {
 
     public static int numEnclaves(final int[][] grid) {
         final Set<Cell> visited = new HashSet<>();
-        visitRow(0, 0, grid.length - 1, visited, grid);
-        visitRow(grid.length - 1, 0, grid.length - 1, visited, grid);
-        visitColumn(0, 0, grid.length - 1, visited, grid);
-        visitColumn(grid.length - 1, 0, grid.length - 1, visited, grid);
-        int enclaveCount = 0;
-        // visit the all the remaining land cells and count
-        for (int row = 1; row < grid.length - 2; ++row) {
-            enclaveCount += visitRow(row, 1, grid.length - 2, visited, grid);
-        }
-        return enclaveCount;
+        visitBlock(0, 0, 0, grid.length - 1, visited, grid);
+        visitBlock(grid.length - 1, grid.length - 1, 0, grid.length - 1, visited, grid);
+        visitBlock(0, grid.length - 1, 0, 0, visited, grid);
+        visitBlock(0, grid.length - 1, grid.length - 1, grid.length - 1, visited, grid);
+        return visitBlock(1, grid.length - 2, 1, grid.length - 2, visited, grid);
     }
 
     public static void main(String[] args) {
