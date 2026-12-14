@@ -1,6 +1,6 @@
 package org.owodigi.graph;
 
-import java.util.Objects;
+import java.util.*;
 
 /**
  * LeetCode 994 - Rotting Oranges
@@ -26,10 +26,80 @@ import java.util.Objects;
  * review the solution, move on, revisit later.
  */
 public class RottingOranges {
+    public enum OrangeState {Empty, Fresh, Rotten};
+    public record Cell(int row, int column) {
+        public static Cell of(final int row, final int column) {
+            return new Cell(row, column);
+        }
+        public Cell above() {return Cell.of(row, column + 1);}
+        public Cell below() {return Cell.of(row, column - 1);}
+        public Cell left() {return Cell.of(row - 1, column - 1);}
+        public Cell right() {return Cell.of(row + 1, column + 1);}
+    }
+    public record Grid(int[][] grid) {
+        public boolean inBounds(final Cell cell) {
+            return (cell.row() >= 0 && cell.row() < grid.length) &&
+                    (cell.column() >= 0 && cell.column < grid[0].length);
+        }
 
-    public static int orangesRotting(final int[][] grid) {
-        // TODO: implement
-        return -2;
+        private OrangeState state(final Cell cell) {
+            final int value = grid[cell.row()][cell.column()];
+            return switch (value) {
+                case 0 -> OrangeState.Empty;
+                case 1 -> OrangeState.Fresh;
+                case 2 -> OrangeState.Rotten;
+                default -> throw new IllegalStateException("Invalid state %s".formatted(value));
+            };
+        }
+
+        public void rot(final Collection<Cell> cells) {
+            for (final Cell cell : cells) {
+                grid[cell.row()][cell.column()] = 2;
+            }
+        }
+
+        public Collection<Cell> rottenCells() {
+            final Set<Cell> rottenOranges = new HashSet<>();
+            for (int row = 0; row < grid.length; ++row) {
+                for (int column = 0; column < grid[0].length; ++column) {
+                    final Cell cell = Cell.of(row, column);
+                    if (state(cell) == OrangeState.Rotten) {
+                        rottenOranges.add(cell);
+                    }
+                }
+            }
+            return rottenOranges;
+        }
+
+        private void add(final Cell cell, final Collection<Cell> cells) {
+            if (inBounds(cell)) {
+                cells.add(cell);
+            }
+        }
+
+        public Collection<Cell> adjacentCells(final Cell cell) {
+            final Set<Cell> adjacentCells = new HashSet<>();
+            add(cell.above(), adjacentCells);
+            add(cell.below(), adjacentCells);
+            add(cell.left(), adjacentCells);
+            add(cell.right(), adjacentCells);
+            return adjacentCells;
+        }
+    }
+
+
+    public static int orangesRotting(final int[][] cells) {
+        final Grid grid = new Grid(cells);
+        final Queue<Cell> toVisit = new ArrayDeque<>(grid.rottenCells());
+        int minutes = 0;
+        while (!toVisit.isEmpty()) {
+            final Cell cell = toVisit.poll();
+            final Collection<Cell> adjacentCells = grid.adjacentCells(cell);
+            grid.rot(adjacentCells);
+            toVisit.addAll(adjacentCells);
+            ++minutes;
+        }
+        return grid.rottenCells().isEmpty() ? minutes : -1;
     }
 
     public static void main(final String[] args) {
