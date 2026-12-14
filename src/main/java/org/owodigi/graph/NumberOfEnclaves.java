@@ -37,19 +37,20 @@ public class NumberOfEnclaves {
     }
 
     private static int walkLand(final Cell cell, final Set<Cell> visited, final int[][] grid) {
-        visited.add(cell);
-        int landCount = 1;
-        final Cell above = Cell.of(cell.row - 1, cell.column);
-        final Cell below = Cell.of(cell.row + 1, cell.column);
-        final Cell left = Cell.of(cell.row, cell.column - 1);
-        final Cell right = Cell.of(cell.row, cell.column + 1);
-        if (canWalk(above, visited, grid)) {
-            landCount += walkLand(above,visited, grid);
-            landCount += walkLand(below,visited, grid);
-            landCount += walkLand(left,visited, grid);
-            landCount += walkLand(right,visited, grid);
+        if (canWalk(cell, visited, grid)) {
+            visited.add(cell);
+            int landCount = 1;
+            final Cell above = Cell.of(cell.row - 1, cell.column);
+            final Cell below = Cell.of(cell.row + 1, cell.column);
+            final Cell left = Cell.of(cell.row, cell.column - 1);
+            final Cell right = Cell.of(cell.row, cell.column + 1);
+            landCount += walkLand(above, visited, grid);
+            landCount += walkLand(below, visited, grid);
+            landCount += walkLand(left, visited, grid);
+            landCount += walkLand(right, visited, grid);
+            return landCount;
         }
-        return landCount;
+        return 0;
     }
 
     private static int visitBlock(final int startRow, final int endRow, final int startColumn, final int endColumn, final Set<Cell> visited, final int[][] grid) {
@@ -70,7 +71,7 @@ public class NumberOfEnclaves {
     }
 
     private static boolean inBounds(final Cell cell, final int[][] grid) {
-        return (cell.row >= 0 && cell.row < grid.length) && (cell.column >= 0 && cell.column < grid.length);
+        return (cell.row >= 0 && cell.row < grid.length) && (cell.column >= 0 && cell.column < grid[0].length);
     }
 
     public static boolean isLand(final Cell cell, final int[][] grid) {
@@ -87,12 +88,12 @@ public class NumberOfEnclaves {
     }
 
     public static void main(String[] args) {
-        test(1, new int[][]{
+        test(3, new int[][]{
                 {0, 0, 0, 0},
                 {1, 0, 1, 0},
                 {0, 1, 1, 0},
                 {0, 0, 0, 0}}, "test 1");
-        test(1, new int[][]{
+        test(2, new int[][]{
                 {0, 1, 1, 0},
                 {0, 0, 1, 0},
                 {0, 0, 1, 0},
