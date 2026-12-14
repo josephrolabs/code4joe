@@ -26,7 +26,7 @@ import java.util.*;
  * review the solution, move on, revisit later.
  */
 public class RottingOranges {
-    public enum OrangeState {Empty, Fresh, Rotten};
+    public enum State {Empty, Fresh, Rotten};
     public record Cell(int row, int column) {
         public static Cell of(final int row, final int column) {
             return new Cell(row, column);
@@ -42,12 +42,12 @@ public class RottingOranges {
                     (cell.column() >= 0 && cell.column < grid[0].length);
         }
 
-        private OrangeState state(final Cell cell) {
+        private State state(final Cell cell) {
             final int value = grid[cell.row()][cell.column()];
             return switch (value) {
-                case 0 -> OrangeState.Empty;
-                case 1 -> OrangeState.Fresh;
-                case 2 -> OrangeState.Rotten;
+                case 0 -> State.Empty;
+                case 1 -> State.Fresh;
+                case 2 -> State.Rotten;
                 default -> throw new IllegalStateException("Invalid state %s".formatted(value));
             };
         }
@@ -63,7 +63,7 @@ public class RottingOranges {
             for (int row = 0; row < grid.length; ++row) {
                 for (int column = 0; column < grid[0].length; ++column) {
                     final Cell cell = Cell.of(row, column);
-                    if (state(cell) == OrangeState.Rotten) {
+                    if (state(cell) == State.Rotten) {
                         rottenOranges.add(cell);
                     }
                 }
@@ -94,6 +94,9 @@ public class RottingOranges {
         int minutes = 0;
         while (!toVisit.isEmpty()) {
             final Cell cell = toVisit.poll();
+            if (grid.state(cell) == State.Empty) {
+                continue;
+            }
             final Collection<Cell> adjacentCells = grid.adjacentCells(cell);
             grid.rot(adjacentCells);
             toVisit.addAll(adjacentCells);
