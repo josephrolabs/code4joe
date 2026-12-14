@@ -95,7 +95,7 @@ public class NumberOfEnclaves {
                 {1, 0, 1, 0},
                 {0, 1, 1, 0},
                 {0, 0, 0, 0}}, "test 1");
-        test(2, new int[][]{
+        test(0, new int[][]{
                 {0, 1, 1, 0},
                 {0, 0, 1, 0},
                 {0, 0, 1, 0},
