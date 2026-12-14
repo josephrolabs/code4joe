@@ -24,6 +24,16 @@ import java.util.Queue;
  *
  * Baseline budget: 20 minutes. Volume rule: if stuck past ~15 minutes,
  * review the solution, move on, revisit later.
+ *
+ *  * Checklist:
+ *  * 1. Read prompt
+ *  * 2. Clarifying questions
+ *  * 3. Work examples
+ *  * 4. High-level approach + identify template
+ *  * 5. Time/space complexity
+ *  * 6. Test harness from examples
+ *  * 7. Code with template and test
+ *  * 8. Further exploration
  */
 public class HouseRobberIII {
 
@@ -37,9 +47,27 @@ public class HouseRobberIII {
         }
     }
 
+    record Pair(int rob, int skip) {
+        public int best() {
+            return Math.max(rob, skip);
+        }
+    }
+
+
+
     public static int rob(final TreeNode root) {
-        // TODO: implement
-        return -1;
+        return dfs(root).best();
+    }
+
+    private static Pair dfs(final TreeNode node) {
+        if (node == null) {
+            return new Pair(0,0);
+        }
+        final Pair left = dfs(node.left);
+        final Pair right = dfs(node.right);
+        final int rob = node.val + left.skip + right.skip;
+        final int skip = left.best() + right.best();
+        return new Pair(rob, skip);
     }
 
     public static void main(final String[] args) {
