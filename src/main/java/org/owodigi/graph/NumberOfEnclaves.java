@@ -80,11 +80,13 @@ public class NumberOfEnclaves {
 
     public static int numEnclaves(final int[][] grid) {
         final Set<Cell> visited = new HashSet<>();
-        visitBlock(0, 0, 0, grid.length - 1, visited, grid);
-        visitBlock(grid.length - 1, grid.length - 1, 0, grid.length - 1, visited, grid);
-        visitBlock(0, grid.length - 1, 0, 0, visited, grid);
-        visitBlock(0, grid.length - 1, grid.length - 1, grid.length - 1, visited, grid);
-        return visitBlock(1, grid.length - 2, 1, grid.length - 2, visited, grid);
+        final int endRowIndex = grid.length - 1;
+        final int endColumnIndex = grid[0].length - 1;
+        visitBlock(0, 0, 0, endColumnIndex, visited, grid);
+        visitBlock(endRowIndex, endRowIndex, 0, endColumnIndex, visited, grid);
+        visitBlock(0, endRowIndex, 0, 0, visited, grid);
+        visitBlock(0, endRowIndex, endColumnIndex, endColumnIndex, visited, grid);
+        return visitBlock(1, endRowIndex - 1, 1, endColumnIndex - 1, visited, grid);
     }
 
     public static void main(String[] args) {
