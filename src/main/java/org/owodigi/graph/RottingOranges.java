@@ -136,7 +136,7 @@ public class RottingOranges {
                 {1, 0, 1}}, "example2Impossible");
         test(0, new int[][]{
                 {0, 2}}, "example3NoFresh");
-        test(2, new int[][]{
+        test(3, new int[][]{
                 {2, 1, 1, 1}}, "singleRow");
         System.out.println("ALL TESTS PASSED");
     }
