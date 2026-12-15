@@ -64,10 +64,13 @@ public class RottingOranges {
             };
         }
 
-        public void rot(final Collection<Cell> cells) {
+        public boolean rot(final Collection<Cell> cells) {
+            boolean rot = false;
             for (final Cell cell : cells) {
                 grid[cell.row()][cell.column()] = 2;
+                rot = true;
             }
+            return rot;
         }
 
         public Collection<Cell> rottenCells() {
@@ -95,10 +98,6 @@ public class RottingOranges {
             add(cell.right(), adjacentCells);
             return adjacentCells;
         }
-
-        public int cellCount() {
-            return grid.length * grid[0].length;
-        }
     }
 
 
@@ -108,15 +107,20 @@ public class RottingOranges {
         int minutes = 0;
         while (!toVisit.isEmpty()) {
             final int levelSize = toVisit.size();
+            boolean orangesRotted = false;
             for (int i = 0; i < levelSize; ++i) {
                 final Cell cell = toVisit.poll();
                 final Collection<Cell> adjacentCells = grid.adjacentCells(cell);
                 adjacentCells.removeIf(adjacentCell -> !grid.inBounds(adjacentCell));
                 adjacentCells.removeIf(adjacentCell -> grid.state(adjacentCell)  != State.Fresh);
-                grid.rot(adjacentCells);
+                if(grid.rot(adjacentCells)) {
+                    orangesRotted = true;
+                }
                 toVisit.addAll(adjacentCells);
             }
-            ++minutes;
+            if (orangesRotted) {
+                ++minutes;
+            }
         }
         return grid.freshOrangesExist() ? -1 : minutes;
     }
