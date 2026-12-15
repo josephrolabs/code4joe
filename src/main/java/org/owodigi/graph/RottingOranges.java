@@ -31,15 +31,27 @@ public class RottingOranges {
         public static Cell of(final int row, final int column) {
             return new Cell(row, column);
         }
-        public Cell above() {return Cell.of(row, column + 1);}
-        public Cell below() {return Cell.of(row, column - 1);}
-        public Cell left() {return Cell.of(row - 1, column - 1);}
-        public Cell right() {return Cell.of(row + 1, column + 1);}
+        public Cell above() {return Cell.of(row - 1, column);}
+        public Cell below() {return Cell.of(row + 1, column);}
+        public Cell left() {return Cell.of(row, column - 1);}
+        public Cell right() {return Cell.of(row, column + 1);}
     }
     public record Grid(int[][] grid) {
         public boolean inBounds(final Cell cell) {
             return (cell.row() >= 0 && cell.row() < grid.length) &&
                     (cell.column() >= 0 && cell.column < grid[0].length);
+        }
+
+        private boolean freshOrangesExist() {
+            for (int row = 0; row < grid.length; ++row) {
+                for (int column = 0; column < grid[0].length; ++column) {
+                    final Cell cell = Cell.of(row, column);
+                    if (state(cell) == State.Fresh) {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         private State state(final Cell cell) {
@@ -72,9 +84,7 @@ public class RottingOranges {
         }
 
         private void add(final Cell cell, final Collection<Cell> cells) {
-            if (inBounds(cell)) {
-                cells.add(cell);
-            }
+            cells.add(cell);
         }
 
         public Collection<Cell> adjacentCells(final Cell cell) {
@@ -85,6 +95,10 @@ public class RottingOranges {
             add(cell.right(), adjacentCells);
             return adjacentCells;
         }
+
+        public int cellCount() {
+            return grid.length * grid[0].length;
+        }
     }
 
 
@@ -93,16 +107,18 @@ public class RottingOranges {
         final Queue<Cell> toVisit = new ArrayDeque<>(grid.rottenCells());
         int minutes = 0;
         while (!toVisit.isEmpty()) {
-            final Cell cell = toVisit.poll();
-            if (grid.state(cell) == State.Empty) {
-                continue;
+            final int levelSize = toVisit.size();
+            for (int i = 0; i < levelSize; ++i) {
+                final Cell cell = toVisit.poll();
+                final Collection<Cell> adjacentCells = grid.adjacentCells(cell);
+                adjacentCells.removeIf(adjacentCell -> !grid.inBounds(adjacentCell));
+                adjacentCells.removeIf(adjacentCell -> grid.state(adjacentCell)  != State.Fresh);
+                grid.rot(adjacentCells);
+                toVisit.addAll(adjacentCells);
             }
-            final Collection<Cell> adjacentCells = grid.adjacentCells(cell);
-            grid.rot(adjacentCells);
-            toVisit.addAll(adjacentCells);
             ++minutes;
         }
-        return grid.rottenCells().isEmpty() ? minutes : -1;
+        return grid.freshOrangesExist() ? -1 : minutes;
     }
 
     public static void main(final String[] args) {
